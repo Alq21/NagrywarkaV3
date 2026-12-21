@@ -182,7 +182,7 @@ const PULA = [
 function losuj(lista, ile, klucz) {
   try {
     const zapisane = localStorage.getItem(klucz);
-    if (zapisane) return JSON.parse(zapisane);
+    if (zapisane) return JSON.parse(zapisane).slice(0, ile);
   } catch (e) {}
   const t = [...lista];                      // uczciwe tasowanie (Fisher-Yates) - kazdy ma rowna szanse
   for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; }
