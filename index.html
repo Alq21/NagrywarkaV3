@@ -198,11 +198,13 @@ const ZDANIA = [
   "I will follow you to the rock",
   "Stay calm and come back"
 ];
-const MOWA_TEKST = "Last month I decided to leave my small desk at home and spend the mornings working " +
-  "from a cafe near the harbor. At first I worried that the noise would make it impossible to focus on my " +
-  "reports. Instead, the quiet hum of the coffee machine and the low conversations around me helped me stay " +
-  "awake. Every hour or so I would take a short walk along the water, then come back and give the next " +
-  "task my full attention. By the end of the week I had finished more than I usually do in two. " +
+const MOWA_TEKST = "Every morning I follow the same path to the lab. I usually stay there until noon, and " +
+  "sometimes a friend asks me to fetch some tools from the storage room. After lunch we come back and give " +
+  "each other a short report. It is not very exciting, but I like the quiet, the smell of coffee and the " +
+  "sound of the wind outside the window. In the evening I walk home slowly and think about what to do " +
+  "tomorrow. On weekends everything is different. I wake up late, make a big breakfast and call my family. " +
+  "If the weather is nice, we drive to a small lake, sit on the grass and talk about nothing important. " +
+  "My brother always brings too much food, and his dog tries to steal it when nobody is looking. " +
   "(Możesz też po prostu swobodnie rozmawiać po angielsku z kimś obok albo opowiadać o czymkolwiek.)";
 
 const kroki = [];
@@ -327,6 +329,11 @@ function nagraj(krok, naPostep) {
 }
 
 // ============ EKRANY ============
+async function odPoczatku() {
+  if (!confirm("Czy na pewno zacząć od początku? Wszystkie dotychczasowe nagrania (" + zrobione() + ") zostaną USUNIĘTE i nie da się ich odzyskać.")) return;
+  await wyczyscWszystko();
+  location.reload();
+}
 function pokazStart(wznow) {
   app.innerHTML = `
     <h1>Nagrywarka komend głosowych</h1>
@@ -343,7 +350,9 @@ function pokazStart(wznow) {
     <div id="bezpieczenstwo"></div>
     <input type="text" id="imie" value="${imie}" autocapitalize="none" autocomplete="off" maxlength="20">
     <button class="glowny" id="start">${wznow ? "Wznów nagrywanie (" + zrobione() + "/" + kroki.length + ")" : "Zacznij"}</button>
-    <div id="blad"></div>`;
+    <div id="blad"></div>
+    ${zrobione() ? '<p class="male" style="text-align:center"><button id="odnowa" style="font-size:14px;padding:8px 12px">↺ Zacznij wszystko od początku</button></p>' : ""}`;
+  if (zrobione()) document.getElementById("odnowa").onclick = odPoczatku;
   document.getElementById("start").onclick = async () => {
     imie = czystaNazwa(document.getElementById("imie").value);
     zapisz("_imie", imie);
@@ -401,7 +410,9 @@ function pokazKrok(komunikat, klasa) {
     <div class="rzad">
       <button id="koniecBtn" class="koniec" ${zrobione() ? "" : "disabled"}>✓ Zakończ i wyślij</button>
     </div>
-    <p class="male" style="text-align:center;margin-top:8px">Możesz skończyć w każdej chwili – wyślesz tyle, ile nagrasz.</p>`;
+    <p class="male" style="text-align:center;margin-top:8px">Możesz skończyć w każdej chwili – wyślesz tyle, ile nagrasz.</p>
+    ${zrobione() ? '<p class="male" style="text-align:center"><button id="odnowa" style="font-size:14px;padding:8px 12px">↺ Zacznij wszystko od początku</button></p>' : ""}`;
+  if (zrobione()) document.getElementById("odnowa").onclick = odPoczatku;
   document.getElementById("rec").onclick = klikRec;
   if (mamTo) document.getElementById("dalej").onclick = () => { oczekujace = null; if (ostatni) pokazKoniec(); else { idx++; pokazKrok(); } };
   document.getElementById("koniecBtn").onclick = pokazKoniec;
@@ -415,7 +426,7 @@ async function klikRec() {
   zajety = true; oczekujace = null;
   const btn = document.getElementById("rec");
   const info = document.getElementById("info");
-  for (const id of ["dalej", "koniecBtn", "zostaw"]) {
+  for (const id of ["dalej", "koniecBtn", "zostaw", "odnowa"]) {
     const e = document.getElementById(id); if (e) e.disabled = true;
   }
   try {
